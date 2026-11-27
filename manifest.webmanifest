@@ -1,0 +1,17 @@
+{
+  "name": "Дорожня карта до мільярда",
+  "short_name": "Дорожня карта",
+  "description": "Етапи, цілі, кроки й перешкоди на шляху до капіталу в $1 млрд.",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#bfe3ee",
+  "theme_color": "#bfe3ee",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
