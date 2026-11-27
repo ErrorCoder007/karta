@@ -265,33 +265,46 @@ body.intro .head>*:nth-child(2){animation-delay:.15s}
 .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 label.btn{display:inline-flex;align-items:center}
 html{-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.head{display:flex!important;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px}
+.legend{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 32px;background:transparent!important;border:0!important;outline:0!important;padding:0!important;margin:0!important}
+.capbox{width:min(280px,100%)}
+.capbox .capwrap{margin:0}
+.legend .figs{display:flex;flex-wrap:wrap;gap:8px 28px}
+.legend .figs div{border:0;padding:0}
+.vizbar{margin-top:0!important}
+.top{padding-bottom:0}
+.tools{padding-block:18px calc(18px + env(safe-area-inset-bottom,0px))}
+.settings>summary{font-size:17px;font-weight:700;letter-spacing:0;color:var(--mute)}
+.settings[open]>summary{margin-bottom:14px;color:var(--ink)}
+.settings .tgrid h2{font-size:20px}
+#bk>summary{font-size:20px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:760px){.head,.stage,.tgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.lede{font-size:16px}#q{width:100%}.sp{display:none}.gbody,.gmeta{padding-left:0}.shead h3{font-size:28px}}
 </style></head><body><div id="shell">
 <header class="band top"><div class="wrap"><div class="head">
-<div><h1>Сходження до <span id="tgt">$1&nbsp;млрд</span></h1></div>
-<div class="legend"><label for="cap">Капітал зараз</label><div class="capwrap"><span aria-hidden="true">$</span><input id="cap" inputmode="decimal" autocomplete="off" value="0"></div>
-<dl class="figs"><div><dt>Від мети</dt><dd id="fPct">—</dd></div><div><dt>Пройдено маршруту</dt><dd id="fLog">—</dd></div><div><dt>Наступний етап</dt><dd id="fNext">—</dd></div><div><dt>Цілі виконано</dt><dd id="fGoals">—</dd></div></dl>
-<p class="note">Профіль маршруту побудовано в логарифмічній шкалі, тож $10 тис. і $1 млрд видно на одній карті.</p></div>
-<div class="vizbar"><div class="seg" id="viz" role="group" aria-label="Вигляд візуалізації"><button type="button" data-z="map" class="on" aria-pressed="true">Маршрут</button><button type="button" data-z="graph" aria-pressed="false">Граф зв’язків</button></div><button type="button" id="gReset" class="lk" hidden>Центрувати граф</button><span id="vhint" class="hint">Клік по прапорцю відкриває етап</span></div>
+<span id="tgt" hidden></span>
+<div class="legend"><div class="capbox"><label for="cap">Капітал</label><div class="capwrap"><span aria-hidden="true">$</span><input id="cap" inputmode="decimal" autocomplete="off" value="0"></div></div>
+<dl class="figs"><div hidden><dt>Від мети</dt><dd id="fPct"></dd></div><div hidden><dt>Пройдено</dt><dd id="fLog"></dd></div><div><dt>Наступний етап</dt><dd id="fNext">—</dd></div><div><dt>Цілі</dt><dd id="fGoals">—</dd></div></dl></div>
+<div class="vizbar"><div class="seg" id="viz" role="group" aria-label="Вигляд"><button type="button" data-z="map" class="on" aria-pressed="true">Маршрут</button><button type="button" data-z="graph" aria-pressed="false">Граф</button></div><button type="button" id="gReset" class="lk" hidden>Центрувати</button><span id="vhint" hidden></span></div>
 </div></div>
-<div class="fig"><div id="tip" class="tip" role="status"></div><svg id="prof" role="img" aria-label="Профіль маршруту від поточного капіталу до мети"></svg></div>
+<div class="fig"><div id="tip" class="tip" role="status"></div><svg id="prof" role="img" aria-label="Профіль маршруту до мети"></svg></div>
 </header>
 <main class="band work"><div class="wrap">
-<div class="whead"><h2>Етапи й цілі</h2><span id="status" class="status" role="status">Підключення…</span></div>
-<div class="bar"><div class="seg" id="view" role="group" aria-label="Які етапи показувати"><button type="button" data-v="next" aria-pressed="false">Наступний етап</button><button type="button" data-v="all" class="on" aria-pressed="true">Усі етапи</button></div><div class="seg" id="flt" role="group" aria-label="Показати цілі"><button type="button" data-f="all" class="on" aria-pressed="true">Усі</button><button type="button" data-f="open" aria-pressed="false">Невиконані</button><button type="button" data-f="done" aria-pressed="false">Виконані</button></div><input id="q" type="search" placeholder="Пошук по цілях і кроках" aria-label="Пошук по цілях і кроках" autocomplete="off"><span class="sp"></span><button type="button" id="undo" class="btn ghost" disabled>Скасувати дію</button><button type="button" id="addStage" class="btn">Додати етап</button></div>
+<span id="status" hidden></span>
+<div class="bar"><div class="seg" id="view" role="group" aria-label="Які етапи показувати"><button type="button" data-v="next" aria-pressed="false">Наступний</button><button type="button" data-v="all" class="on" aria-pressed="true">Усі</button></div><div class="seg" id="flt" hidden><button type="button" data-f="all" class="on">Усі</button><button type="button" data-f="open">Невиконані</button><button type="button" data-f="done">Виконані</button></div><input id="q" type="search" hidden><span class="sp"></span><button type="button" id="undo" hidden disabled></button><button type="button" id="addStage" class="btn">+ Етап</button></div>
 <div id="vnote" class="vnote"></div><div id="stages"></div>
 </div></main>
-<footer class="band tools"><div class="wrap tgrid">
-<div><h2>Забрати з собою</h2><p>Скопіюйте всю карту текстом, щоб вставити в нотатки чи повідомлення.</p><button type="button" id="copyTxt" class="btn ghost">Копіювати як текст</button><textarea id="out" rows="8" readonly hidden aria-label="Карта текстом"></textarea></div>
-<div class="sync"><h2>Google Таблиця</h2><p>Програма надсилає всі записи у вашу таблицю «Дорожня карта — дані» після кожної зміни і забирає їх звідти при відкритті. Так дані однакові на всіх пристроях.</p>
+<footer class="band tools"><div class="wrap"><details class="settings"><summary>Налаштування</summary><div class="tgrid">
+<div class="sync"><h2>Google Таблиця</h2>
 <div class="fld"><label for="sUrl">Адреса скрипта</label><input id="sUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
 <div class="fld"><label for="sKey">Ключ</label><input id="sKey" type="text" autocomplete="off" spellcheck="false"></div>
-<div class="row"><button type="button" id="sOn" class="btn">Підключити</button><button type="button" id="sNow" class="btn ghost">Синхронізувати зараз</button><button type="button" id="sOff" class="lk">Відключити</button></div>
+<div class="row"><button type="button" id="sOn" class="btn">Підключити</button><button type="button" id="sNow" class="btn ghost">Синхронізувати</button><button type="button" id="sOff" class="lk">Відключити</button></div>
 <p id="sState" class="sstate" role="status">Не підключено</p></div>
-<details id="bk"><summary>Резервна копія даних</summary><p>Дані зберігаються лише на цьому пристрої. Час від часу зберігайте файл копії, щоб не втратити записи, якщо очистите браузер чи зміните телефон.</p><textarea id="json" rows="8" spellcheck="false" aria-label="Дані карти у форматі JSON"></textarea><div class="row"><button type="button" id="copyJson" class="btn ghost">Копіювати</button><button type="button" id="loadJson" class="btn">Відновити</button></div><div class="row"><button type="button" id="dlJson" class="btn ghost">Зберегти файл копії</button><label class="btn ghost" for="upJson">Відкрити файл копії</label><input type="file" id="upJson" accept=".json,application/json" hidden></div><p id="jmsg" class="err" role="alert"></p></details>
-</div></footer>
+<details id="bk"><summary>Резервна копія</summary><textarea id="json" rows="8" spellcheck="false" aria-label="Дані карти у форматі JSON"></textarea><div class="row"><button type="button" id="copyJson" class="btn ghost">Копіювати</button><button type="button" id="loadJson" class="btn">Відновити</button></div><div class="row"><button type="button" id="dlJson" class="btn ghost">Зберегти файл</button><label class="btn ghost" for="upJson">Відкрити файл</label><input type="file" id="upJson" accept=".json,application/json" hidden></div><p id="jmsg" class="err" role="alert"></p></details>
+<div><button type="button" id="copyTxt" class="btn ghost">Копіювати як текст</button><textarea id="out" rows="8" readonly hidden aria-label="Карта текстом"></textarea></div>
+</div></details></div></footer>
 <div id="modal" class="modal" hidden><form id="mform" class="sheet" novalidate><h2 id="mtitle">Етап</h2><div id="mfields"></div><p id="merr" class="err" role="alert"></p><div class="row end"><button type="button" id="mcancel" class="btn ghost">Скасувати</button><button class="btn">Зберегти</button></div></form></div>
 <div id="toast" class="toast" role="status" hidden><span id="tmsg"></span><button type="button" id="tundo">Скасувати</button></div>
 </div><script type="application/json" id="data">{"v":2,"capital":0,"updated":"","stages":[]}</script><script id="code">
@@ -373,12 +386,12 @@ function obHtml(o){const id=esc(o.id);return `<div class="ob s${o.sev} ${o.statu
 function obsBlock(s){const id=esc(s.id),act=s.obstacles.filter(o=>o.status!=='done').length;return `<div class="obs"><div class="ohead"><h4>Що заважає</h4><span>${s.obstacles.length?(act?'Активних: '+act:'Усе подолано'):''}</span></div><div class="olist">${s.obstacles.map(obHtml).join('')}</div><form class="addo"><input id="no-${id}" name="t" placeholder="Що заважає досягти цього етапу?" aria-label="Нова перешкода" autocomplete="off"><select name="k" aria-label="Тип перешкоди">${opts(KINDS,'other')}</select><select name="v" aria-label="Вага перешкоди">${opts(SEV,2)}</select><button>Додати</button></form></div>`}
 function renderStages(){
  const box=$('#stages'),q=$('#q').value.trim().toLowerCase(),f=ui.filter,c=S.capital,nx=nextStage(),ps=pick&&findS(pick);if(pick&&!ps)pick='';const solo=view==='next'?(ps||nx):null,st=solo?[solo]:sorted();
- const vn=$('#vnote');vn.replaceChildren();if(solo&&S.stages.length>1){const t=document.createElement('span');t.textContent=(solo===nx?'Показано лише наступний етап. Інші приховано: ':'Ви переглядаєте етап «'+cut(lab(solo),30)+'». ')+'етапів усього '+S.stages.length+'.';vn.append(t);if(solo!==nx){const b=document.createElement('button');b.type='button';b.className='lk';b.dataset.go='next';b.textContent='До наступного етапу';vn.append(b)}const b2=document.createElement('button');b2.type='button';b2.className='lk';b2.dataset.go='all';b2.textContent='Показати всі';vn.append(b2)}
+ const vn=$('#vnote');vn.replaceChildren();if(solo&&solo!==nx){const b=document.createElement('button');b.type='button';b.className='lk';b.dataset.go='next';b.textContent='← До наступного етапу';vn.append(b)}
  const keep=[...box.querySelectorAll('input[id]:not([type=checkbox])')].filter(i=>i.value).map(i=>[i.id,i.value]);
  const fid=box.contains(document.activeElement)?document.activeElement.id:'';
  box.innerHTML=st.length?st.map(s=>{const id=esc(s.id),tot=s.goals.length,dn=s.goals.filter(g=>g.done).length,gs=s.goals.filter(g=>match(g,q,f)),on=s.amount>0&&c>=s.amount,full=tot>0&&dn===tot,mw=tot?Math.round(dn/tot*100):0,pw=s.id in meterW?meterW[s.id]:(introPending?0:mw);meterW[s.id]=mw;
   return `<section class="stage${on?' reached':''}${full?' complete':''}${solo&&vAnim?' solo':''}" id="st-${id}" data-sid="${id}"><div class="shead"><h3${s.amount?'':' class="nm"'}>${flag}<span>${esc(lab(s))}</span></h3>${s.amount&&s.name?`<p class="sname">${esc(s.name)}</p>`:''}${on?'<span class="chip">Досягнуто</span> ':''}${full?'<span class="chip ok">Усі цілі виконано</span>':''}${s.date?`<p class="sdate">Термін: ${fmtDate(s.date)}</p>`:''}${s.note?`<p class="snote">${esc(s.note)}</p>`:''}<div class="meter" aria-hidden="true"><i style="width:${pw}%" data-w="${mw}"></i></div><p class="mcount">${tot?`Виконано ${dn} з ${tot}`:'Цілей ще немає'}</p><div class="sact"><button type="button" class="lk" data-a="editStage">Змінити</button><button type="button" class="lk" data-a="sUp">Вище</button><button type="button" class="lk" data-a="sDown">Нижче</button><button type="button" class="lk" data-a="delStage">Видалити</button></div></div>`+
-  `<div class="goals">${gs.map(goalHtml).join('')}${tot&&!gs.length?'<p class="empty">Нічого не знайдено за цим фільтром.</p>':''}${tot?'':'<p class="empty">Запишіть першу ціль цього етапу.</p>'}<form class="addg"><input id="ng-${id}" name="t" placeholder="Нова ціль" aria-label="Нова ціль для етапу ${esc(lab(s))}" autocomplete="off"><input id="nd-${id}" name="d" type="date" aria-label="Термін цілі"><button>Додати ціль</button></form>${obsBlock(s)}</div></section>`}).join(''):'<p class="none">Етапів поки немає. Натисніть «Додати етап», щоб почати маршрут.</p>';
+  `<div class="goals">${gs.map(goalHtml).join('')}${tot&&!gs.length?'<p class="empty">Нічого не знайдено за цим фільтром.</p>':''}<form class="addg"><input id="ng-${id}" name="t" placeholder="Нова ціль" aria-label="Нова ціль для етапу ${esc(lab(s))}" autocomplete="off"><input id="nd-${id}" name="d" type="date" aria-label="Термін цілі"><button>Додати ціль</button></form>${obsBlock(s)}</div></section>`}).join(''):'<p class="none">Етапів ще немає.</p>';
  fx={add:'',open:'',pop:'',step:'',ob:''};vAnim=false;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const i of box.querySelectorAll('.meter i'))i.style.width=i.dataset.w+'%'}));
  for(const[k,v]of keep){const el=document.getElementById(k);if(el)el.value=v}
