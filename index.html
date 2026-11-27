@@ -303,7 +303,7 @@ html{-webkit-tap-highlight-color:transparent}
 <div class="row"><button type="button" id="sOn" class="btn">Підключити</button><button type="button" id="sNow" class="btn ghost">Синхронізувати</button><button type="button" id="sOff" class="lk">Відключити</button></div>
 <p id="sState" class="sstate" role="status">Не підключено</p></div>
 <details id="bk"><summary>Резервна копія</summary><textarea id="json" rows="8" spellcheck="false" aria-label="Дані карти у форматі JSON"></textarea><div class="row"><button type="button" id="copyJson" class="btn ghost">Копіювати</button><button type="button" id="loadJson" class="btn">Відновити</button></div><div class="row"><button type="button" id="dlJson" class="btn ghost">Зберегти файл</button><label class="btn ghost" for="upJson">Відкрити файл</label><input type="file" id="upJson" accept=".json,application/json" hidden></div><p id="jmsg" class="err" role="alert"></p></details>
-<div><button type="button" id="copyTxt" class="btn ghost">Копіювати як текст</button><textarea id="out" rows="8" readonly hidden aria-label="Карта текстом"></textarea></div>
+<div hidden><button type="button" id="copyTxt"></button><textarea id="out" hidden></textarea></div>
 </div></details></div></footer>
 <div id="modal" class="modal" hidden><form id="mform" class="sheet" novalidate><h2 id="mtitle">Етап</h2><div id="mfields"></div><p id="merr" class="err" role="alert"></p><div class="row end"><button type="button" id="mcancel" class="btn ghost">Скасувати</button><button class="btn">Зберегти</button></div></form></div>
 <div id="toast" class="toast" role="status" hidden><span id="tmsg"></span><button type="button" id="tundo">Скасувати</button></div>
