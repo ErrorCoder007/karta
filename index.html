@@ -120,6 +120,11 @@ svg text{paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:r
 .tools{background:var(--sea)}
 .tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
 .tgrid p{margin:6px 0 12px;max-width:56ch}
+.sync{grid-column:1/-1;background:var(--panel);border:1px solid var(--ink);border-radius:8px;padding:16px 18px}
+.sync .fld input{width:100%;min-height:44px;border:1px solid var(--line);background:var(--land);border-radius:6px;padding:8px 12px;font-size:16px}
+.sstate{font-size:14px;color:var(--mute);margin:10px 0 0}
+.sstate.ok{color:var(--brown);font-weight:700}
+.sstate.bad{color:var(--mag);font-weight:700}
 textarea{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:10px;font-size:14px;font-family:ui-monospace,Menlo,monospace;margin-top:10px}
 details summary{cursor:pointer;font-weight:800;font-size:24px;letter-spacing:-.01em;min-height:44px;display:flex;align-items:center}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
@@ -280,6 +285,11 @@ html{-webkit-tap-highlight-color:transparent}
 </div></main>
 <footer class="band tools"><div class="wrap tgrid">
 <div><h2>Забрати з собою</h2><p>Скопіюйте всю карту текстом, щоб вставити в нотатки чи повідомлення.</p><button type="button" id="copyTxt" class="btn ghost">Копіювати як текст</button><textarea id="out" rows="8" readonly hidden aria-label="Карта текстом"></textarea></div>
+<div class="sync"><h2>Google Таблиця</h2><p>Програма надсилає всі записи у вашу таблицю «Дорожня карта — дані» після кожної зміни і забирає їх звідти при відкритті. Так дані однакові на всіх пристроях.</p>
+<div class="fld"><label for="sUrl">Адреса скрипта</label><input id="sUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+<div class="fld"><label for="sKey">Ключ</label><input id="sKey" type="text" autocomplete="off" spellcheck="false"></div>
+<div class="row"><button type="button" id="sOn" class="btn">Підключити</button><button type="button" id="sNow" class="btn ghost">Синхронізувати зараз</button><button type="button" id="sOff" class="lk">Відключити</button></div>
+<p id="sState" class="sstate" role="status">Не підключено</p></div>
 <details id="bk"><summary>Резервна копія даних</summary><p>Дані зберігаються лише на цьому пристрої. Час від часу зберігайте файл копії, щоб не втратити записи, якщо очистите браузер чи зміните телефон.</p><textarea id="json" rows="8" spellcheck="false" aria-label="Дані карти у форматі JSON"></textarea><div class="row"><button type="button" id="copyJson" class="btn ghost">Копіювати</button><button type="button" id="loadJson" class="btn">Відновити</button></div><div class="row"><button type="button" id="dlJson" class="btn ghost">Зберегти файл копії</button><label class="btn ghost" for="upJson">Відкрити файл копії</label><input type="file" id="upJson" accept=".json,application/json" hidden></div><p id="jmsg" class="err" role="alert"></p></details>
 </div></footer>
 <div id="modal" class="modal" hidden><form id="mform" class="sheet" novalidate><h2 id="mtitle">Етап</h2><div id="mfields"></div><p id="merr" class="err" role="alert"></p><div class="row end"><button type="button" id="mcancel" class="btn ghost">Скасувати</button><button class="btn">Зберегти</button></div></form></div>
@@ -332,7 +342,7 @@ const setStatus=m=>{$('#status').textContent=m||({wait:'Підключення�
 function snap(){const a=document.activeElement,ins=[...document.querySelectorAll('#stages input[id]:not([type=checkbox]),#q')];if(a&&a.id==='cap')ins.push(a);return{t:Date.now(),ui,pick,hist:hist.slice(-20),scroll:scrollY,focus:a&&a.id||'',drafts:ins.filter(i=>i.value).map(i=>[i.id,i.value])}}
 function writeSnap(){try{sessionStorage.setItem(UKEY,JSON.stringify(snap()))}catch(e){}}
 function buildHtml(){const E='<'+'/script>',json=JSON.stringify(S).replace(/</g,'\\u003c');return '<!DOCTYPE html>\n<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Дорожня карта до мільярда</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="'+FONT+'"><style id="css">'+CSS+'</style></head><body>'+SHELL+'<script type="application/json" id="data">'+json+E+'<script id="code">'+CODE+E+'</body></html>'}
-function queueSave(){dirty=true;S.updated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(mode==='live')setStatus('Є незбережені зміни…');clearTimeout(timer);timer=setTimeout(flush,2500)}
+function queueSave(){dirty=true;S.updated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syQueue==='function')syQueue();if(mode==='live')setStatus('Є незбережені зміни…');clearTimeout(timer);timer=setTimeout(flush,2500)}
 async function flush(){
  if(!dirty||saving)return;
  const busy=(!$('#toast').hidden&&!$('#tundo').hidden)||!$('#modal').hidden||mode==='wait';
@@ -566,6 +576,32 @@ $('#dlJson').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(S
 $('#upJson').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{let n=null;try{n=JSON.parse(t)}catch(_){}if(!n||!Array.isArray(n.stages)){$('#jmsg').textContent='Цей файл не схожий на копію карти.';return}$('#jmsg').textContent='';commit(()=>{S=n},'Карту відновлено з файлу',true)});e.target.value=''});
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* Google Sheets sync */
+const SKEY='roadmap-1b-sync';let SY={url:'',key:''};try{SY=Object.assign(SY,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+let syT=0,syBusy=false,syPending=false;
+const sState=(t,c)=>{const e=$('#sState');e.textContent=t;e.className='sstate'+(c?' '+c:'')};
+const hm=()=>new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+const syOn=()=>!!(SY.url&&SY.key);
+function adopt(d,msg){S=d;normalize();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}hist=[];$('#undo').disabled=true;renderAll();if(msg)toast(msg)}
+async function syPull(){if(!syOn())return null;const r=await fetch(SY.url+(SY.url.includes('?')?'&':'?')+'key='+encodeURIComponent(SY.key),{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j.data}
+async function syPush(force){if(!syOn())return;if(syBusy){syPending=true;return}syBusy=true;syPending=false;sState('Надсилаю в таблицю…');
+ try{const r=await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SY.key,data:S,force:!!force})});const j=await r.json();
+  if(j.ok)sState('Синхронізовано о '+hm(),'ok');
+  else if(j.error==='older'&&j.data){adopt(j.data,'У таблиці була новіша версія, її завантажено');sState('Синхронізовано о '+hm(),'ok')}
+  else if(j.error==='key')sState('Таблиця не прийняла ключ. Перевірте його.','bad');
+  else sState('Помилка синхронізації: '+j.error,'bad')}
+ catch(e){syPending=true;sState('Немає зв’язку з таблицею. Зміни збережено на пристрої й надішлються пізніше.','bad')}
+ syBusy=false;if(syPending){syPending=false;clearTimeout(syT);syT=setTimeout(()=>syPush(),3000)}}
+async function sySync(){if(!syOn())return;sState('Перевіряю таблицю…');try{const d=await syPull();if(d&&Array.isArray(d.stages)&&String(d.updated||'')>String(S.updated||'')){adopt(d,'Завантажено дані з таблиці');sState('Синхронізовано о '+hm(),'ok')}else if(!d||String(d.updated||'')<String(S.updated||''))await syPush();else sState('Синхронізовано о '+hm(),'ok')}catch(e){sState(String(e.message)==='key'?'Таблиця не прийняла ключ. Перевірте його.':'Немає зв’язку з таблицею. Спробую пізніше.','bad')}}
+const syQueue=()=>{if(!syOn())return;clearTimeout(syT);syT=setTimeout(()=>syPush(),2000)};
+$('#sUrl').value=SY.url;$('#sKey').value=SY.key;if(syOn())sState('Підключено');
+$('#sOn').addEventListener('click',()=>{const u=$('#sUrl').value.trim(),k=$('#sKey').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){sState('Адреса має починатися з https://script.google.com/','bad');return}if(!k){sState('Вкажіть ключ','bad');return}SY={url:u,key:k};try{localStorage.setItem(SKEY,JSON.stringify(SY))}catch(e){}sySync()});
+$('#sNow').addEventListener('click',()=>{if(!syOn()){sState('Спершу підключіть таблицю','bad');return}sySync()});
+$('#sOff').addEventListener('click',()=>{SY={url:'',key:''};try{localStorage.removeItem(SKEY)}catch(e){}$('#sUrl').value='';$('#sKey').value='';sState('Не підключено')});
+addEventListener('online',()=>{if(syOn())sySync()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&syOn())sySync()});
+setTimeout(()=>{if(syOn())sySync()},800);
 
 /* boot */
 function boot(d){let s=d&&d.t?d:null;if(!s){try{s=JSON.parse(sessionStorage.getItem(UKEY)||'null')}catch(e){}}
