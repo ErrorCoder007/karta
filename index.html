@@ -181,7 +181,7 @@ body.intro .head>*:nth-child(2){animation-delay:.15s}
 .stage.complete .flag path{animation:wave 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left center}
 .chip.ok{background:var(--brown)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20;width:100%;height:100%}
-.obs{grid-column:1/-1;margin-top:8px;padding:14px;border:1px solid color-mix(in srgb,var(--brown) 45%,transparent);border-radius:8px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--brown) 7%,transparent) 0 2px,transparent 2px 9px)}
+.obs{grid-column:1/-1;margin-top:0;padding:14px;border:1px solid color-mix(in srgb,var(--brown) 45%,transparent);border-radius:8px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--brown) 7%,transparent) 0 2px,transparent 2px 9px)}
 .ohead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
 .ohead h4{margin:0;font-weight:800;font-size:19px}
 .ohead span{font-size:14px;color:var(--brown);font-weight:700}
@@ -252,7 +252,7 @@ body.intro .head>*:nth-child(2){animation-delay:.15s}
 .t-obs.done circle{fill:#3d5c68}
 .ox{stroke:#0f2129;stroke-width:1.8;stroke-linecap:round}
 .fig.graph .t-stage text,.fig.graph .t-root text{font-size:14px;font-weight:800}
-.t-step text,.t-obs text{opacity:0;transition:opacity .2s}
+.t-step text{opacity:0;transition:opacity .2s}
 .gw.small .t-goal text{opacity:0}
 .gw.hov .gn:not(.nb){opacity:.16}
 .gw.hov .gl:not(.nb){opacity:.05}
@@ -297,7 +297,7 @@ html{-webkit-tap-highlight-color:transparent}
 <header class="band top"><div class="wrap"><div class="head">
 <span id="tgt" hidden></span>
 <div class="legend"><div class="capbox"><label for="cap">Капітал</label><div class="capwrap"><span aria-hidden="true">$</span><input id="cap" inputmode="decimal" autocomplete="off" value="0"></div></div>
-<dl class="figs"><div hidden><dt>Від мети</dt><dd id="fPct"></dd></div><div hidden><dt>Пройдено</dt><dd id="fLog"></dd></div><div><dt>Наступний етап</dt><dd id="fNext">—</dd></div><div><dt>Цілі</dt><dd id="fGoals">—</dd></div><div><dt>Дії сьогодні</dt><dd id="fActs">0</dd></div></dl></div>
+<dl class="figs"><div hidden><dt>Від мети</dt><dd id="fPct"></dd></div><div hidden><dt>Пройдено</dt><dd id="fLog"></dd></div><div><dt>Наступний етап</dt><dd id="fNext">—</dd></div><div><dt>Перешкоди</dt><dd id="fGoals">—</dd></div><div><dt>Дії сьогодні</dt><dd id="fActs">0</dd></div></dl></div>
 <div class="vizbar"><div class="seg" id="viz" role="group" aria-label="Вигляд"><button type="button" data-z="map" class="on" aria-pressed="true">Маршрут</button><button type="button" data-z="graph" aria-pressed="false">Граф</button></div><button type="button" id="gReset" class="lk" hidden>Центрувати</button><span id="vhint" hidden></span></div>
 </div></div>
 <div class="fig"><div id="tip" class="tip" role="status"></div><svg id="prof" role="img" aria-label="Профіль маршруту до мети"></svg></div>
@@ -346,7 +346,7 @@ const VKEY='roadmap-1b-view';let view='all',pick='';try{view=localStorage.getIte
 const VZKEY='roadmap-1b-viz';let viz='map';try{viz=localStorage.getItem(VZKEY)==='graph'?'graph':'map'}catch(e){}
 const vizStages=()=>view==='next'&&S.stages.length?[(pick&&findS(pick))||nextStage()]:S.stages;
 const isReached=s=>s.amount>0&&S.capital>=s.amount;
-const nextStage=()=>S.stages.find(s=>!isReached(s)&&!(!s.amount&&s.goals.length&&s.goals.every(g=>g.done)))||S.stages[S.stages.length-1];
+const nextStage=()=>S.stages.find(s=>!isReached(s)&&!(!s.amount&&s.obstacles.length&&s.obstacles.every(o=>o.status==='done')))||S.stages[S.stages.length-1];
 let vAnim=false;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let fx={add:'',open:'',pop:'',step:'',ob:''},introPending=false,meterW={},lastCap=null,lastW=0,lastLen=0,animId=0;
@@ -389,7 +389,7 @@ function toast(m,u){$('#tmsg').textContent=m;$('#tundo').hidden=!u;$('#toast').h
 /* rendering */
 const pct=p=>p<=0?'0%':p>=100?'100%':p>=10?Math.round(p)+'%':p>=1?p.toFixed(1).replace('.',',')+'%':p<0.0001?'<0,0001%':String(+p.toPrecision(2)).replace('.',',')+'%';
 function renderHead(){const t=target(),f=scale(),c=S.capital,cap=$('#cap');$('#tgt').textContent=short(t);if(document.activeElement!==cap)cap.value=nf.format(c);$('#fPct').textContent=pct(c/t*100);$('#fLog').textContent=Math.round(f(c)*100)+'%';const nx=known().find(s=>c<s.amount),fn=$('#fNext');fn.textContent=nx?short(nx.amount):(known().length?'Усе пройдено':'—');if(nx){const sm=document.createElement('small');sm.textContent='ще '+short(nx.amount-c);fn.append(sm)}{const all=S.stages.flatMap(s=>s.obstacles.flatMap(o=>o.acts)),fa=$('#fActs'),st=streakOf(all);fa.textContent=String(todayOf(all));if(st){const sm=document.createElement('small');sm.textContent='серія '+st+' '+plural(st,'день','дні','днів');fa.append(sm)}}
- const g=S.stages.flatMap(s=>s.goals);const fg=$('#fGoals');fg.textContent=g.filter(x=>x.done).length+' з '+g.length;const ao=S.stages.reduce((n,s)=>n+s.obstacles.filter(o=>o.status!=='done').length,0);if(ao){const sm=document.createElement('small');sm.textContent='перешкод: '+ao;fg.append(sm)}}
+ const ob=S.stages.flatMap(s=>s.obstacles),fg=$('#fGoals'),od=ob.filter(o=>o.status==='done').length;fg.textContent=String(ob.length-od)+' '+plural(ob.length-od,'активна','активні','активних');if(od){const sm=document.createElement('small');sm.textContent='подолано '+od;fg.append(sm)}}
 const flag='<svg class="flag" width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><line x1="3" y1="29" x2="3" y2="3"/><path d="M3 3 L19 8 L3 13 Z"/></svg>';
 function goalHtml(g){const open=ui.open.includes(g.id),sd=g.steps.filter(x=>x.done).length,late=g.date&&!g.done&&g.date<TODAY,id=esc(g.id);
  return `<article class="goal${g.done?' done':''}${open?' open':''}${g.id===fx.add?' enter':''}${g.id===fx.pop?' pop':''}" data-gid="${id}"><div class="gtop"><input type="checkbox" class="ck" id="gc-${id}" data-a="goal"${g.done?' checked':''} aria-label="Ціль виконано"><button type="button" class="gtitle" id="gt-${id}" data-a="open" aria-expanded="${open}">${esc(g.title)}</button></div><div class="gmeta">${g.date?`<span class="${late?'late':''}">${late?'Прострочено ':'до '}${fmtDate(g.date)}</span>`:''}${g.steps.length?`<span>Кроки ${sd}/${g.steps.length}</span>`:''}</div>`+
@@ -405,9 +405,9 @@ function renderStages(){
  const vn=$('#vnote');vn.replaceChildren();if(solo&&solo!==nx){const b=document.createElement('button');b.type='button';b.className='lk';b.dataset.go='next';b.textContent='← До наступного етапу';vn.append(b)}
  const keep=[...box.querySelectorAll('input[id]:not([type=checkbox])')].filter(i=>i.value).map(i=>[i.id,i.value]);
  const fid=box.contains(document.activeElement)?document.activeElement.id:'';
- box.innerHTML=st.length?st.map(s=>{const id=esc(s.id),tot=s.goals.length,dn=s.goals.filter(g=>g.done).length,gs=s.goals.filter(g=>match(g,q,f)),on=s.amount>0&&c>=s.amount,full=tot>0&&dn===tot,mw=tot?Math.round(dn/tot*100):0,pw=s.id in meterW?meterW[s.id]:(introPending?0:mw);meterW[s.id]=mw;
-  return `<section class="stage${on?' reached':''}${full?' complete':''}${solo&&vAnim?' solo':''}" id="st-${id}" data-sid="${id}"><div class="shead"><h3${s.amount?'':' class="nm"'}>${flag}<span>${esc(lab(s))}</span></h3>${s.amount&&s.name?`<p class="sname">${esc(s.name)}</p>`:''}${on?'<span class="chip">Досягнуто</span> ':''}${full?'<span class="chip ok">Усі цілі виконано</span>':''}${s.date?`<p class="sdate">Термін: ${fmtDate(s.date)}</p>`:''}${s.note?`<p class="snote">${esc(s.note)}</p>`:''}<div class="meter" aria-hidden="true"><i style="width:${pw}%" data-w="${mw}"></i></div><p class="mcount">${tot?`Виконано ${dn} з ${tot}`:'Цілей ще немає'}</p><div class="sact"><button type="button" class="lk" data-a="editStage">Змінити</button><button type="button" class="lk" data-a="sUp">Вище</button><button type="button" class="lk" data-a="sDown">Нижче</button><button type="button" class="lk" data-a="delStage">Видалити</button></div></div>`+
-  `<div class="goals">${gs.map(goalHtml).join('')}${tot&&!gs.length?'<p class="empty">Нічого не знайдено за цим фільтром.</p>':''}<form class="addg"><input id="ng-${id}" name="t" placeholder="Нова ціль" aria-label="Нова ціль для етапу ${esc(lab(s))}" autocomplete="off"><input id="nd-${id}" name="d" type="date" aria-label="Термін цілі"><button>Додати ціль</button></form>${obsBlock(s)}</div></section>`}).join(''):'<p class="none">Етапів ще немає.</p>';
+ box.innerHTML=st.length?st.map(s=>{const id=esc(s.id),tot=s.obstacles.length,dn=s.obstacles.filter(o=>o.status==='done').length,on=s.amount>0&&c>=s.amount,full=tot>0&&dn===tot,mw=tot?Math.round(dn/tot*100):0,pw=s.id in meterW?meterW[s.id]:(introPending?0:mw);meterW[s.id]=mw;
+  return `<section class="stage${on?' reached':''}${full?' complete':''}${solo&&vAnim?' solo':''}" id="st-${id}" data-sid="${id}"><div class="shead"><h3${s.amount?'':' class="nm"'}>${flag}<span>${esc(lab(s))}</span></h3>${s.amount&&s.name?`<p class="sname">${esc(s.name)}</p>`:''}${on?'<span class="chip">Досягнуто</span> ':''}${full?'<span class="chip ok">Усі перешкоди подолано</span>':''}${s.date?`<p class="sdate">Термін: ${fmtDate(s.date)}</p>`:''}${s.note?`<p class="snote">${esc(s.note)}</p>`:''}<div class="meter" aria-hidden="true"><i style="width:${pw}%" data-w="${mw}"></i></div><p class="mcount">${tot?`Подолано ${dn} з ${tot}`:'Перешкод ще немає'}</p><div class="sact"><button type="button" class="lk" data-a="editStage">Змінити</button><button type="button" class="lk" data-a="sUp">Вище</button><button type="button" class="lk" data-a="sDown">Нижче</button><button type="button" class="lk" data-a="delStage">Видалити</button></div></div>`+
+  `<div class="goals">${obsBlock(s)}</div></section>`}).join(''):'<p class="none">Етапів ще немає.</p>';
  fx={add:'',open:'',pop:'',step:'',ob:''};vAnim=false;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const i of box.querySelectorAll('.meter i'))i.style.width=i.dataset.w+'%'}));
  for(const[k,v]of keep){const el=document.getElementById(k);if(el)el.value=v}
@@ -454,7 +454,7 @@ function buildGraph(){const old=GR.by,N=[],L=[],by=new Map();
  const link=(a,b,len,cls)=>{const A=by.get(a),B=by.get(b);L.push({a:A,b:B,len,cls});A.deg++;B.deg++};
  add('root','root','Ви зараз: '+short(S.capital),{});let prev='root';
  for(const s of vizStages()){const k='s:'+s.id;add(k,'stage',lab(s),{sid:s.id,on:isReached(s)},prev);link(prev,k,GLEN.stage,'chain');prev=k;
-  for(const g of s.goals){const gk='g:'+g.id;add(gk,'goal',g.title,{sid:s.id,gid:g.id,done:g.done},k);link(k,gk,GLEN.goal);for(const x of g.steps){const xk='x:'+x.id;add(xk,'step',x.t,{sid:s.id,gid:g.id,done:x.done},gk);link(gk,xk,GLEN.step)}}
+  
   for(const o of s.obstacles){const ok='o:'+o.id;add(ok,'obs',o.t,{sid:s.id,sev:o.sev,done:o.status==='done'},k);link(k,ok,GLEN.obs)}}
  GR.n=N;GR.l=L;GR.by=by}
 function gTick(){const N=GR.n,a=GR.alpha;
@@ -494,7 +494,7 @@ function tick(){const W=innerWidth,H=innerHeight,d=devicePixelRatio||1;if(fxc.wi
 const centerOf=el=>{const b=el.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
 function celebrateStage(sid,msg){const el=document.querySelector(`#st-${window.CSS.escape(sid)} .flag`);if(el){const[x,y]=centerOf(el);burst(x,y,90,true)}toast(msg)}
 const tip=$('#tip');
-function showTip(g){const s=findS(g.dataset.id);if(!s)return;const tot=s.goals.length,dn=s.goals.filter(x=>x.done).length;tip.replaceChildren();const b=document.createElement('b');b.textContent=lab(s);tip.append(b);const add=t=>{const sp=document.createElement('span');sp.textContent=t;tip.append(sp)};if(s.amount&&s.name)add(s.name);add(tot?`Цілі: ${dn} з ${tot}`:'Цілей ще немає');{const ao=s.obstacles.filter(o=>o.status!=='done').length;if(ao)add('Перешкод: '+ao)}if(s.date)add('Термін: '+fmtDate(s.date));if(s.amount&&S.capital>=s.amount)add('Досягнуто');const W=svg.clientWidth;tip.style.left=Math.max(125,Math.min(W-125,+g.dataset.x))+'px';tip.style.top=g.dataset.y+'px';tip.classList.add('on')}
+function showTip(g){const s=findS(g.dataset.id);if(!s)return;const tot=s.obstacles.length,dn=s.obstacles.filter(o=>o.status==='done').length;tip.replaceChildren();const b=document.createElement('b');b.textContent=lab(s);tip.append(b);const add=t=>{const sp=document.createElement('span');sp.textContent=t;tip.append(sp)};if(s.amount&&s.name)add(s.name);add(tot?`Перешкоди: подолано ${dn} з ${tot}`:'Перешкод ще немає');if(s.date)add('Термін: '+fmtDate(s.date));if(s.amount&&S.capital>=s.amount)add('Досягнуто');const W=svg.clientWidth;tip.style.left=Math.max(125,Math.min(W-125,+g.dataset.x))+'px';tip.style.top=g.dataset.y+'px';tip.classList.add('on')}
 svg.addEventListener('pointerover',e=>{if(viz!=='map')return;const g=e.target.closest('.camp');if(g)showTip(g)});
 svg.addEventListener('pointerout',e=>{const g=e.target.closest('.camp');if(g&&!g.contains(e.relatedTarget))tip.classList.remove('on')});
 svg.addEventListener('focusin',e=>{const g=e.target.closest('.camp');if(g)showTip(g)});
@@ -554,7 +554,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!
  else if(a==='ost'||a==='editOb'||a==='delOb'||a==='act'||a==='unact'){const oid=b.closest('[data-oid]').dataset.oid,o=s.obstacles.find(x=>x.id===oid);if(!o)return;
   if(a==='unact'){if(!o.acts.length)return;commit(()=>{findS(sid).obstacles.find(x=>x.id===oid).acts.pop()},'Останню дію прибрано',true);return}
   if(a==='act'){const[cx,cy]=centerOf(b);commit(()=>{findS(sid).obstacles.find(x=>x.id===oid).acts.push(new Date().toISOString())},'Дію записано',true);burst(cx,cy,18);return}
-  if(a==='ost'){const v=b.dataset.v;if(v===o.status)return;const[cx,cy]=centerOf(b);commit(()=>{findS(sid).obstacles.find(x=>x.id===oid).status=v});if(v==='done'){burst(cx,cy,40);toast('Перешкоду подолано!')}}
+  if(a==='ost'){const v=b.dataset.v;if(v===o.status)return;const[cx,cy]=centerOf(b);commit(()=>{findS(sid).obstacles.find(x=>x.id===oid).status=v});if(v==='done'){burst(cx,cy,40);const t=findS(sid);if(t.obstacles.every(x=>x.status==='done'))setTimeout(()=>celebrateStage(sid,'Етап «'+cut(lab(t),24)+'»: усі перешкоди подолано!'),250);else toast('Перешкоду подолано!')}}
   else if(a==='editOb')editOb(s,o);
   else commit(()=>{const t=findS(sid);t.obstacles=t.obstacles.filter(x=>x.id!==oid)},'Перешкоду видалено',true)}
  else if(a==='editStage')editStage(s);
